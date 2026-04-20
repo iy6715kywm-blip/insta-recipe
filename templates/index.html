@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insta Recipe</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f0f0f; --surface: #1a1a1a; --surface2: #242424;
+      --border: #2e2e2e; --accent: #e1306c; --accent2: #833ab4;
+      --text: #f0f0f0; --muted: #888; --radius: 16px;
+    }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, var(--accent2), var(--accent), #fd1d1d);
+      padding: 18px 20px; display: flex; align-items: center; gap: 12px;
+    }
+    header .logo { font-size: 28px; }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p  { font-size: 12px; opacity: .85; }
+
+    main { max-width: 860px; margin: 0 auto; padding: 20px 14px 80px; }
+
+    /* Input card */
+    .input-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+    .input-card label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; transition: border-color .2s;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+    .input-row input::placeholder { color: #555; }
+    .btn-go {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff; border: none; border-radius: 10px; padding: 12px 20px;
+      font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: opacity .2s;
+    }
+    .btn-go:hover { opacity: .88; }
+    .btn-go:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* Status */
+    #status { display: none; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-top: 12px; font-size: 14px; }
+    #status.show { display: flex; }
+    #status.error { border-color: #e53e3e; background: #1a0808; color: #fc8181; }
+    #status.ok    { border-color: #38a169; background: #081a0e; color: #68d391; }
+    .spin { width: 16px; height: 16px; border: 2px solid #444; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Recipe list */
+    #list-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: none; }
+    #recipes { display: grid; gap: 16px; }
+
+    /* Recipe card */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; animation: fadeUp .3s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+    .card-head { padding: 16px 18px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+    .card-meta  { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { background: var(--surface2); border-radius: 5px; padding: 2px 7px; }
+    .card-desc  { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-sm { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 7px; padding: 5px 10px; font-size: 13px; cursor: pointer; transition: background .15s; }
+    .btn-sm:hover { background: #2e2e2e; color: var(--text); }
+    .btn-del:hover { background: #2a0808; color: #fc8181; border-color: #742a2a; }
+
+    .card-body { display: none; padding: 0 18px 18px; }
+    .card-body.open { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; }
+    @media (max-width: 560px) { .card-body.open { grid-template-columns: 1fr; } }
+
+    .sec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin-bottom: 10px; margin-top: 2px; }
+    .divider { border-top: 1px solid var(--border); margin: 0 0 14px; }
+
+    ul.ings { list-style: none; }
+    ul.ings li { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    ul.ings li:last-child { border-bottom: none; }
+    .ing-amt { color: var(--muted); flex-shrink: 0; }
+
+    ol.steps { list-style: none; }
+    ol.steps li { display: flex; gap: 10px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.55; }
+    ol.steps li:last-child { border-bottom: none; }
+    .snum { flex-shrink: 0; width: 22px; height: 22px; background: linear-gradient(135deg, var(--accent2), var(--accent)); border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+    .tips-box { grid-column: 1 / -1; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    ul.tips { list-style: none; }
+    ul.tips li { font-size: 13px; color: var(--muted); padding: 3px 0; display: flex; gap: 6px; }
+    ul.tips li::before { content: "💡"; flex-shrink: 0; }
+
+    .card-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+    .card-foot a { font-size: 12px; color: var(--accent); text-decoration: none; }
+    .card-foot a:hover { text-decoration: underline; }
+    .card-foot-date { font-size: 11px; color: var(--muted); }
+
+    /* Empty */
+    .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .empty .ico { font-size: 48px; margin-bottom: 10px; }
+    .empty p { font-size: 14px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍽️</div>
+  <div>
+    <h1>Insta Recipe</h1>
+    <p>Instagram の URL を貼るだけでレシピを自動抽出</p>
+  </div>
+</header>
+
+<main>
+  <div class="input-card">
+    <label>投稿・リールの URL を貼り付けてください</label>
+    <div class="input-row">
+      <input type="url" id="urlInput" placeholder="https://www.instagram.com/reel/..." autocomplete="off" />
+      <button class="btn-go" id="goBtn" onclick="extract()">取得</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div id="list-title">保存済みレシピ</div>
+  <div id="recipes"></div>
+</main>
+
+<script>
+  // ---- localStorage で永続化 ----
+  const STORAGE_KEY = 'insta_recipes_v1';
+  let recipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+  document.addEventListener('DOMContentLoaded', render);
+  document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') extract(); });
+
+  async function extract() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
+    const btn = document.getElementById('goBtn');
+    btn.disabled = true;
+    showStatus('loading', '取得中… 動画の場合は少し時間がかかります');
+
+    try {
+      const res  = await fetch('/api/extract', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url}) });
+      const data = await res.json();
+      if (!res.ok || data.error) { showStatus('error', data.error || 'エラーが発生しました'); return; }
+
+      const recipe = { ...data.recipe, id: Date.now(), saved_at: new Date().toISOString() };
+      recipes.unshift(recipe);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+      document.getElementById('urlInput').value = '';
+      showStatus('ok', `「${recipe.title}」を保存しました！`);
+      render();
+    } catch(e) {
+      showStatus('error', 'ネットワークエラー。再度お試しください。');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function render() {
+    const container = document.getElementById('recipes');
+    const title     = document.getElementById('list-title');
+    if (recipes.length === 0) {
+      title.style.display = 'none';
+      container.innerHTML = `<div class="empty"><div class="ico">📋</div><p>まだレシピがありません。<br>上のフォームに Instagram の URL を貼ってください。</p></div>`;
+      return;
+    }
+    title.style.display = 'block';
+    container.innerHTML = recipes.map(cardHTML).join('');
+  }
+
+  function cardHTML(r) {
+    const ings  = (r.ingredients || []).map(i => `<li><span>${e(i.name)}</span><span class="ing-amt">${e(i.amount)}</span></li>`).join('');
+    const steps = (r.steps || []).map((s,i) => `<li><span class="snum">${i+1}</span><span>${e(s)}</span></li>`).join('');
+    const tips  = (r.tips  || []);
+    const date  = r.saved_at ? new Date(r.saved_at).toLocaleDateString('ja-JP',{month:'long',day:'numeric'}) : '';
+    const meta  = [r.servings?`👥 ${e(r.servings)}`:'', r.cook_time?`⏱ ${e(r.cook_time)}`:''].filter(Boolean).map(m=>`<span class="badge">${m}</span>`).join('');
+    const tipsHTML = tips.length ? `<div class="tips-box"><div class="sec-label">ポイント</div><ul class="tips">${tips.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div>` : '';
+    return `
+    <div class="card" id="c${r.id}">
+      <div class="card-head" onclick="toggle(${r.id})">
+        <div>
+          <div class="card-title">${e(r.title||'(タイトル不明)')}</div>
+          <div class="card-meta">${meta}</div>
+          ${r.description?`<p class="card-desc">${e(r.description)}</p>`:''}
+        </div>
+        <div class="card-actions">
+          <button class="btn-sm" onclick="event.stopPropagation();toggle(${r.id})">▾</button>
+          <button class="btn-sm btn-del" onclick="event.stopPropagation();del(${r.id})">🗑</button>
+        </div>
+      </div>
+      <div class="card-body" id="b${r.id}">
+        <hr class="divider" style="grid-column:1/-1;margin-bottom:14px">
+        <div>
+          <div class="sec-label">材料</div>
+          <ul class="ings">${ings||'<li style="color:var(--muted)">情報なし</li>'}</ul>
+        </div>
+        <div>
+          <div class="sec-label">作り方</div>
+          <ol class="steps">${steps||'<li><span class="snum">?</span><span style="color:var(--muted)">情報なし</span></li>'}</ol>
+        </div>
+        ${tipsHTML}
+        <div class="card-foot">
+          <a href="${e(r.url||'')}" target="_blank" rel="noopener">📸 元の投稿</a>
+          <span class="card-foot-date">${date}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function toggle(id) {
+    document.getElementById('b'+id).classList.toggle('open');
+  }
+
+  function del(id) {
+    if (!confirm('このレシピを削除しますか？')) return;
+    recipes = recipes.filter(r => r.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+    render();
+  }
+
+  function showStatus(type, msg) {
+    const el = document.getElementById('status');
+    el.className = 'show' + (type==='error'?' error':type==='ok'?' ok':'');
+    el.innerHTML = type==='loading'
+      ? `<div class="spin"></div><span>${msg}</span>`
+      : `<span>${type==='ok'?'✅':'❌'}</span><span>${msg}</span>`;
+    if (type!=='loading') setTimeout(()=>{ el.className=''; }, 5000);
+  }
+
+  function e(s) {
+    return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
