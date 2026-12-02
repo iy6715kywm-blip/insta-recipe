@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車検・整備・板金なら南国市のカーコネクト｜株式会社 CAR CONNECT【デザイン見本】</title>
+<meta name="description" content="高知県南国市岡豊町の株式会社カーコネクト。国家2級整備士による車検・修理・整備、新車・中古車販売、板金塗装、ガラスコーティング、ルームクリーニング。代車あり（予約制）。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16181c;
+    --ink-2:#2a2e35;
+    --paper:#f6f4ef;
+    --white:#ffffff;
+    --red:#d7262e;
+    --red-dark:#b01d24;
+    --line:#e2ded5;
+    --muted:#5d636d;
+    --radius:14px;
+    --max:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.85;font-size:16px;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+  .en{font-family:"Oswald",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+
+  /* 見本の帯 */
+  .sample-bar{background:#fff3c4;color:#5a4500;text-align:center;font-size:13px;padding:6px 12px;font-weight:700}
+
+  /* ヘッダー */
+  header{position:sticky;top:0;z-index:50;background:rgba(22,24,28,.96);backdrop-filter:blur(6px);color:#fff}
+  .head{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+  .logo b{font-family:"Oswald",sans-serif;font-size:24px;letter-spacing:.08em;font-weight:600}
+  .logo b span{color:var(--red)}
+  .logo small{font-size:11px;color:#b9bec7;letter-spacing:.1em}
+  nav ul{display:flex;gap:26px;list-style:none;font-size:14px;font-weight:500}
+  nav a{text-decoration:none;opacity:.9}
+  nav a:hover{opacity:1;color:#ff8a8f}
+  .head-tel{display:flex;align-items:center;gap:8px;background:var(--red);padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+  .head-tel:hover{background:var(--red-dark)}
+  @media (max-width:900px){ nav{display:none} .logo small{display:none} }
+
+  /* ファーストビュー */
+  .hero{position:relative;min-height:min(88vh,760px);display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.15) 0%,rgba(10,12,15,.35) 45%,rgba(10,12,15,.88) 100%)}
+  .hero .wrap{position:relative;z-index:1;padding-bottom:64px;width:100%}
+  .hero .tag{display:inline-block;font-size:13px;font-weight:700;background:var(--red);padding:4px 12px;border-radius:4px;margin-bottom:18px}
+  .hero h1{font-size:clamp(26px,7vw,60px);line-height:1.3;font-weight:900;letter-spacing:.02em}
+  .hero p.lead{margin-top:16px;font-size:clamp(15px,1.8vw,18px);max-width:620px;color:#e7e9ed}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px;transition:.2s}
+  .btn-red{background:var(--red);color:#fff}
+  .btn-red:hover{background:var(--red-dark)}
+  .btn-ghost{border:1.5px solid rgba(255,255,255,.7);color:#fff}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn .sub{font-size:12px;font-weight:500;opacity:.85}
+  .hero-info{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:13px;color:#cfd3da}
+
+  /* 共通の見出し */
+  section{padding:96px 0}
+  .sec-head{margin-bottom:44px}
+  .sec-head .en{color:var(--red);font-size:14px;font-weight:600}
+  .sec-head h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.4;margin-top:4px}
+  .sec-head p{margin-top:12px;color:var(--muted);max-width:680px}
+  .dark{background:var(--ink);color:#fff}
+  .dark .sec-head p{color:#b9bec7}
+  .white{background:var(--white)}
+
+  /* 選ばれる理由 */
+  .reasons{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .reason{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:28px 22px}
+  .reason .num{font-family:"Oswald",sans-serif;font-size:34px;color:var(--red);line-height:1}
+  .reason h3{font-size:18px;margin:14px 0 8px;line-height:1.5}
+  .reason p{font-size:14px;color:var(--muted)}
+  @media (max-width:900px){.reasons{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.reasons{grid-template-columns:1fr}}
+
+  /* 業務内容 */
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .svc{background:var(--ink-2);border-radius:var(--radius);padding:30px 26px;border:1px solid #3a3f48;position:relative;overflow:hidden}
+  .svc .en{font-size:12px;color:#ff8a8f}
+  .svc h3{font-size:21px;margin:6px 0 4px}
+  .svc .catch{font-weight:700;color:#fff;font-size:15px;margin-bottom:10px}
+  .svc p{font-size:14px;color:#c4c9d1}
+  .svc ul{margin-top:12px;padding-left:1.1em;font-size:14px;color:#c4c9d1}
+  @media (max-width:900px){.services{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.services{grid-template-columns:1fr}}
+
+  /* お悩み */
+  .trouble{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+  .trouble ul{list-style:none;display:grid;gap:12px}
+  .trouble li{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:10px;padding:14px 18px;font-weight:700}
+  .trouble .msg{font-size:15px;color:var(--muted)}
+  .trouble .msg strong{display:block;font-size:24px;color:var(--ink);line-height:1.5;margin-bottom:12px}
+  @media (max-width:800px){.trouble{grid-template-columns:1fr}}
+
+  /* 車検の流れ */
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;counter-reset:step}
+  .step{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px 16px;position:relative}
+  .step .en{font-size:12px;color:var(--red);font-weight:600}
+  .step h3{font-size:16px;margin:6px 0;line-height:1.5}
+  .step p{font-size:13px;color:var(--muted);line-height:1.7}
+  @media (max-width:1000px){.flow{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:560px){.flow{grid-template-columns:1fr}}
+
+  /* 料金 */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .tab{border:1.5px solid var(--line);background:var(--white);padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .price-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);display:grid;grid-template-columns:1fr 1.3fr;overflow:hidden}
+  .price-total{background:var(--ink);color:#fff;padding:36px 32px;display:flex;flex-direction:column;justify-content:center}
+  .price-total .cls{font-size:15px;color:#b9bec7}
+  .price-total .weight{font-size:13px;color:#8d94a0;margin-top:2px}
+  .price-total .yen{font-family:"Oswald",sans-serif;font-size:56px;line-height:1.1;margin-top:16px}
+  .price-total .yen small{font-size:18px;margin-left:4px;font-family:"Zen Kaku Gothic New",sans-serif}
+  .price-total .note{font-size:12px;color:#b9bec7;margin-top:6px}
+  .price-table{padding:24px 32px}
+  .price-table table{width:100%;border-collapse:collapse;font-size:15px}
+  .price-table th,.price-table td{padding:13px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .price-table td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .price-table tr:last-child th,.price-table tr:last-child td{border-bottom:none}
+  .price-table .kind{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .price-foot{font-size:13px;color:var(--muted);margin-top:14px}
+  @media (max-width:760px){.price-card{grid-template-columns:1fr}.price-total{padding:28px 24px}.price-table{padding:12px 20px}}
+
+  /* 実績写真 */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .gallery figure{border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+  .gallery img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .gallery figure:hover img{transform:scale(1.04)}
+  .insta{margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}
+  .insta p{font-weight:700}
+  .insta p small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .btn-insta{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff}
+  @media (max-width:800px){.gallery{grid-template-columns:1fr 1fr}}
+
+  /* 会社情報 */
+  .company{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+  .company dl{display:grid;grid-template-columns:7.5em 1fr;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:12px 24px}
+  .company dt,.company dd{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .company dt{color:var(--muted);font-weight:700}
+  .company dl > :nth-last-child(-n+2){border-bottom:none}
+  .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:360px}
+  .map iframe{width:100%;height:100%;min-height:360px;border:0;display:block}
+  @media (max-width:800px){.company{grid-template-columns:1fr}}
+
+  /* 問い合わせ */
+  .contact{background:var(--red);color:#fff;text-align:center}
+  .contact h2{font-size:clamp(24px,3.2vw,34px);font-weight:900}
+  .contact p{margin-top:8px;opacity:.95}
+  .contact .tel{display:inline-block;font-family:"Oswald",sans-serif;font-size:clamp(38px,6vw,58px);text-decoration:none;margin-top:18px;letter-spacing:.04em;line-height:1.2}
+  .contact .hours{font-size:14px;margin-top:6px}
+
+  footer{background:var(--ink);color:#8d94a0;font-size:13px;padding:28px 0 96px;text-align:center}
+
+  /* スマホ下の固定ボタン */
+  .fixed-call{display:none}
+  @media (max-width:760px){
+    .fixed-call{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;gap:8px}
+    .fixed-call a{flex:1;justify-content:center;padding:14px 10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+    .head-tel{display:none}
+    section{padding:72px 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="sample-bar">デザインの見本です（実際のホームページではありません）</div>
+
+<header>
+  <div class="wrap head">
+    <a class="logo" href="#top"><b>CAR <span>CONNECT</span></b><small>南国市の車検・整備・板金</small></a>
+    <nav aria-label="メニュー">
+      <ul>
+        <li><a href="#service">業務内容</a></li>
+        <li><a href="#flow">車検の流れ</a></li>
+        <li><a href="#price">車検料金</a></li>
+        <li><a href="#works">納車・施工例</a></li>
+        <li><a href="#company">会社情報</a></li>
+      </ul>
+    </nav>
+    <a class="head-tel" href="tel:0888559444">☎ 088-855-9444</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ファーストビュー -->
+  <section class="hero" style="padding:0">
+    <img src="img/hero.jpg" alt="カーコネクトが手がけたジープ">
+    <div class="wrap">
+      <span class="tag">高知県南国市 岡豊町</span>
+      <h1>愛車のことは、<br>まるごとカーコネクトへ。</h1>
+      <p class="lead">車検・修理・板金から、新車・中古車の販売まで。国家2級整備士が、国産車も輸入車もていねいに見ます。</p>
+      <div class="cta">
+        <a class="btn btn-red" href="tel:0888559444">☎ 電話で相談・予約する <span class="sub">10:00〜20:00</span></a>
+        <a class="btn btn-ghost" href="#price">車検料金を見る →</a>
+      </div>
+      <div class="hero-info">
+        <span>営業時間 10:00〜20:00</span><span>定休日 水曜日</span><span>認証番号 四運証第80-1496号</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 選ばれる理由 -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Reason</div>
+        <h2>カーコネクトが選ばれる4つの理由</h2>
+      </div>
+      <div class="reasons">
+        <div class="reason"><div class="num">01</div><h3>国家2級整備士が担当</h3><p>資格を持ったメカニックが、保安基準にもとづいてしっかり点検・整備します。</p></div>
+        <div class="reason"><div class="num">02</div><h3>国産車も輸入車も</h3><p>ベンツ・BMW・アウディなど、輸入車の修理実績も豊富です。</p></div>
+        <div class="reason"><div class="num">03</div><h3>代車を貸し出し</h3><p>車検・修理のあいだは代車をご用意。台数に限りがあるため完全予約制です。</p></div>
+        <div class="reason"><div class="num">04</div><h3>わかりやすく説明</h3><p>車にくわしくない方、女性の方にも、必要な整備をていねいにご説明します。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 業務内容 -->
+  <section class="dark" id="service">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Service</div>
+        <h2>業務内容</h2>
+        <p>車検から日々のメンテナンス、売買、キズ・へこみの修理まで、車のことはひとつの窓口で。</p>
+      </div>
+      <div class="services">
+        <div class="svc"><div class="en">Inspection</div><h3>車検整備</h3><div class="catch">車検に、徹底的にこだわります。</div><p>期日の半年前から電話で予約OK。点検後にお見積もりと必要な整備をご説明してから作業します。</p></div>
+        <div class="svc"><div class="en">Maintenance</div><h3>修理・整備</h3><div class="catch">車は「走る精密機器」です。</div><p>オイル・タイヤ交換から、エアコン、ブレーキ、エンジン・ミッションの重整備まで対応します。</p></div>
+        <div class="svc"><div class="en">Sales</div><h3>新車・中古車販売</h3><div class="catch">あなたに合う1台を一緒に。</div><p>各メーカーとのつながりで、国産車から外車まで。新車も中古車もご相談ください。</p></div>
+        <div class="svc"><div class="en">Body Repair</div><h3>板金塗装</h3><div class="catch">仕上がりにこだわります。</div><p>小さなキズ・へこみから保険修理まで。リサイクル部品で費用をおさえる修理もご提案します。</p></div>
+        <div class="svc"><div class="en">Coating</div><h3>ガラスコーティング</h3><div class="catch">新車以上の輝きを長く。</div><p>紫外線・酸性雨・黄砂から塗装を守ります。傷んだ皮膜は塗り直しやメンテナンスで入れ替えできます。</p></div>
+        <div class="svc"><div class="en">Room Cleaning</div><h3>ルームクリーニング</h3><div class="catch">気になる臭い・汚れに。</div><p>ホコリ・手アカ・タバコのヤニ・飲み物のシミなどを洗浄・殺菌。臭いの元から取りのぞきます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お悩み -->
+  <section class="white">
+    <div class="wrap trouble">
+      <div>
+        <div class="sec-head" style="margin-bottom:24px">
+          <div class="en">Trouble</div>
+          <h2>こんな症状、ありませんか？</h2>
+        </div>
+        <ul>
+          <li>エンジンが震える感じがする</li>
+          <li>エアコンが効かない・冷えが悪い</li>
+          <li>エンジンが止まる・かからない・異音がする</li>
+          <li>駐車場にオイルや水が漏れた跡がある</li>
+        </ul>
+      </div>
+      <div class="msg">
+        <strong>そのお悩み、<br>解決いたします。</strong>
+        ふだんの点検・整備をおこたると、安全上の大きなトラブルにつながることがあります。国産・外車の整備を手がけるスタッフが、愛車の状態をしっかり診断します。少しでも「おかしいな」と感じたら、お気軽にお電話ください。
+        <div style="margin-top:22px"><a class="btn btn-red" href="tel:0888559444">☎ 088-855-9444 に相談する</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 車検の流れ -->
+  <section id="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Flow</div>
+        <h2>車検の流れ</h2>
+        <p>お見積もりとご説明のあとに整備を始めるので、知らないうちに費用がふくらむことはありません。</p>
+      </div>
+      <div class="flow">
+        <div class="step"><div class="en">Step 01</div><h3>ご予約</h3><p>期日の半年前から、お電話でかんたんに予約できます。</p></div>
+        <div class="step"><div class="en">Step 02</div><h3>入庫・受付</h3><p>お車をお預かりします。代車も予約制でご用意。</p></div>
+        <div class="step"><div class="en">Step 03</div><h3>点検</h3><p>保安基準にもとづき、しっかりきっちりチェック。</p></div>
+        <div class="step"><div class="en">Step 04</div><h3>お見積もり</h3><p>金額と必要な整備を、ご連絡してご説明します。</p></div>
+        <div class="step"><div class="en">Step 05</div><h3>整備</h3><p>国家資格を持つメカニックが点検・整備します。</p></div>
+        <div class="step"><div class="en">Step 06</div><h3>お引き渡し</h3><p>整備内容をご説明して、愛車をお返しします。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section class="white" id="price">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Price</div>
+        <h2>車検料金のめやす</h2>
+        <p>お車の大きさを選ぶと、合計のめやすが表示されます（消費税込み）。</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="車のクラス">
+        <button class="tab" role="tab" aria-selected="true" data-i="0">軽自動車</button>
+        <button class="tab" role="tab" aria-selected="false" data-i="1">小型（〜1t）</button>
+        <button class="tab" role="tab" aria-selected="false" data-i="2">中型（1〜1.5t）</button>
+        <button class="tab" role="tab" aria-selected="false" data-i="3">大型（1.5〜2t）</button>
+        <button class="tab" role="tab" aria-selected="false" data-i="4">特大（2〜2.5t）</button>
+      </div>
+      <div class="price-card" role="tabpanel">
+        <div class="price-total">
+          <div class="cls" id="p-cls">軽自動車クラス</div>
+          <div class="weight" id="p-weight">&nbsp;</div>
+          <div class="yen"><span id="p-total">51,930</span><small>円〜</small></div>
+          <div class="note">追加の整備が必要な場合は、作業前にお見積もりでご説明します。</div>
+        </div>
+        <div class="price-table">
+          <table>
+            <tr><th>基本工賃<span class="kind">点検・整備の作業料</span></th><td id="p0">¥22,000</td></tr>
+            <tr><th>自賠責保険<span class="kind">法律で決まった費用</span></th><td id="p1">¥19,730</td></tr>
+            <tr><th>重量税<span class="kind">法律で決まった費用</span></th><td id="p2">¥6,600</td></tr>
+            <tr><th>印紙代<span class="kind">法律で決まった費用</span></th><td id="p3">¥1,400</td></tr>
+            <tr><th>代行・予備検査</th><td id="p4">¥2,200</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="price-foot">※見本のため、金額は今のホームページに載っている数字をそのまま使っています。</p>
+    </div>
+  </section>
+
+  <!-- 実績 -->
+  <section id="works">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Works</div>
+        <h2>納車・施工の例</h2>
+        <p>最新の納車や施工のようすは、インスタグラムで発信しています。</p>
+      </div>
+      <div class="gallery">
+        <figure><img src="img/car2.jpg" alt="ジープ レネゲード" loading="lazy"></figure>
+        <figure><img src="img/car4.jpg" alt="プリウスPHV" loading="lazy"></figure>
+        <figure><img src="img/car3.jpg" alt="白いプリウス" loading="lazy"></figure>
+        <figure><img src="img/car1.jpg" alt="スズキ エブリイワゴン" loading="lazy"></figure>
+      </div>
+      <div class="insta">
+        <p>インスタグラム @carconnect2021<small>納車のごあいさつや施工のビフォー・アフターを載せています</small></p>
+        <a class="btn btn-insta" href="https://www.instagram.com/carconnect2021/" target="_blank" rel="noopener">インスタグラムを見る</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 会社情報 -->
+  <section class="white" id="company">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="en">Company</div>
+        <h2>会社情報・アクセス</h2>
+      </div>
+      <div class="company">
+        <dl>
+          <dt>社名</dt><dd>株式会社 CAR CONNECT</dd>
+          <dt>代表者</dt><dd>濵渦 竜成</dd>
+          <dt>所在地</dt><dd>〒783-0041<br>高知県南国市岡豊町定林寺57-1-2</dd>
+          <dt>電話番号</dt><dd><a href="tel:0888559444">088-855-9444</a></dd>
+          <dt>FAX</dt><dd>088-855-9443</dd>
+          <dt>営業時間</dt><dd>10:00〜20:00</dd>
+          <dt>定休日</dt><dd>水曜日</dd>
+          <dt>認証番号</dt><dd>四運証第80-1496号</dd>
+        </dl>
+        <div class="map">
+          <iframe title="カーコネクトの地図" loading="lazy" src="https://www.google.com/maps?q=%E9%AB%98%E7%9F%A5%E7%9C%8C%E5%8D%97%E5%9B%BD%E5%B8%82%E5%B2%A1%E8%B1%8A%E7%94%BA%E5%AE%9A%E6%9E%97%E5%AF%BA57-1&output=embed"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 問い合わせ -->
+  <section class="contact">
+    <div class="wrap">
+      <h2>車検のご予約・ご相談はお電話で</h2>
+      <p>「見積もりだけ」「ちょっと見てほしい」も大歓迎です。</p>
+      <a class="tel" href="tel:0888559444">088-855-9444</a>
+      <div class="hours">受付 10:00〜20:00（水曜定休）</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 株式会社 CAR CONNECT</footer>
+
+<div class="fixed-call">
+  <a class="btn btn-red" href="tel:0888559444">☎ 電話する</a>
+  <a class="btn btn-insta" href="https://www.instagram.com/carconnect2021/" target="_blank" rel="noopener">インスタ</a>
+</div>
+
+<script>
+  const prices = [
+    {cls:"軽自動車クラス", w:"", v:[22000,19730,6600,1400,2200]},
+    {cls:"小型乗用車クラス", w:"車両重量 1t以下", v:[27500,20010,16400,2100,3300]},
+    {cls:"中型乗用車クラス", w:"車両重量 1t〜1.5t", v:[27500,20010,24600,2100,3300]},
+    {cls:"大型乗用車クラス", w:"車両重量 1.5t〜2t", v:[27500,20010,32800,2200,3300]},
+    {cls:"特大乗用車クラス", w:"車両重量 2t〜2.5t", v:[31500,20010,41000,2200,3300]}
+  ];
+  const fmt = n => n.toLocaleString("ja-JP");
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected","false"));
+      btn.setAttribute("aria-selected","true");
+      const p = prices[btn.dataset.i];
+      document.getElementById("p-cls").textContent = p.cls;
+      document.getElementById("p-weight").innerHTML = p.w || "&nbsp;";
+      p.v.forEach((x,i) => document.getElementById("p"+i).textContent = "¥" + fmt(x));
+      document.getElementById("p-total").textContent = fmt(p.v.reduce((a,b)=>a+b,0));
+    });
+  });
+</script>
+</body>
+</html>
