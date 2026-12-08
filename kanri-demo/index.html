@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お客さん管理システム デモ</title>
+<meta name="claude:search" content="車の整備・販売店向けのお客さん管理システムのデモ。オイル交換や車検のお知らせの予定、作業の記録、次のお知らせの自動計算、中古車の在庫と販売状況の切りかえを、画面を押して試せる。業務用の管理画面のような見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 整備工場の事務所で毎日使う道具。落ち着いて、迷わない
+   IDEA: 整備記録簿と在庫ボード。予定が一本の線でつながる
+   PICTURE: 開いてすぐの一覧表そのもの。上に今月の数字
+   COLOUR and TYPE: 白地、青 #0a5cff を主に、赤・琥珀・緑は状態だけ。Figtree の数字＋Noto Sans JP
+   LAYOUT: 上にタブ、下に画面。スマホでは表が縦に積まれる */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e1116);--card:light-dark(#fff,#171b22);--ink:light-dark(#141821,#e8ebf0);--sub:light-dark(#4d5663,#a7b0bd);--line:light-dark(#dde2e8,#2a303a);--blue:light-dark(#0a5cff,#5c93ff);--blueBg:light-dark(#e9f0ff,#16233f);--red:light-dark(#c4201a,#ff6b63);--redBg:light-dark(#fdecea,#3a1715);--amber:light-dark(#9a5400,#ffb84d);--amberBg:light-dark(#fff3e0,#3a2810);--green:light-dark(#007a44,#3fd18a);--greenBg:light-dark(#e6f6ee,#11301f);--purple:light-dark(#6a3fa6,#b593ff);--purpleBg:light-dark(#f2edfb,#291d3d);--note:light-dark(#fff8e1,#2c2610);--noteInk:light-dark(#6b4e00,#f0d58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Figtree,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:10px;background:var(--blue);display:grid;place-items:center;flex:none}
+.brand b{font-size:19px;display:block}.brand small{color:var(--sub);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.demo{background:var(--note);color:var(--noteInk);padding:10px max(4vw,16px);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+nav.tabs a[aria-current=page]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 8px}.lead{color:var(--sub);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:14px}.g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.cols>.main{flex:999 1 560px}.cols>.side{flex:1 1 340px;display:grid;gap:20px}
+.stat{text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.stat[aria-pressed=true]{outline:3px solid var(--c);outline-offset:-3px}
+.stat .n{font-size:36px;font-weight:800;color:var(--c);line-height:1.1}.stat .n small{font-size:15px;color:var(--sub);font-weight:500}
+.stat span{font-size:14px;color:var(--sub)}
+button,select,input,textarea{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.stat:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chip{min-height:48px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-weight:500;color:var(--sub);background:light-dark(#f4f6f9,#11151b);padding:10px 12px}
+td{padding:12px;border-top:1px solid var(--line);vertical-align:top}td small{display:block;color:var(--sub);font-size:13px}
+.link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;font-size:16px;cursor:pointer;text-decoration:underline;min-height:32px;text-align:left}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.b-red{color:var(--red);background:var(--redBg)}.b-amber{color:var(--amber);background:var(--amberBg)}.b-green{color:var(--green);background:var(--greenBg)}.b-blue{color:var(--blue);background:var(--blueBg)}.b-purple{color:var(--purple);background:var(--purpleBg)}
+.t-red{color:var(--red);font-weight:700}.t-amber{color:var(--amber);font-weight:700}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.list{display:grid;gap:10px}
+.toast{padding:12px 14px;border-radius:10px;background:var(--greenBg);color:var(--green);font-weight:700}
+.guide{background:var(--blueBg);border-radius:14px;padding:16px 20px;margin-bottom:20px}.guide ol{margin:6px 0 0;padding-left:22px}.guide li{margin:2px 0}
+label.f{display:grid;gap:6px;font-weight:500;font-size:15px}select,input[type=search]{min-height:48px;padding:0 12px;border:1px solid light-dark(#8a96a3,#4b5563);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);line-height:1.7}
+.phone{width:min(360px,100%);margin:0 auto;border:10px solid light-dark(#1b1f27,#2b313b);border-radius:36px;background:var(--card);overflow:hidden}
+.phone .top{padding:16px;text-align:center;border-bottom:1px solid var(--line)}.phone .body{padding:16px;display:grid;gap:10px;min-height:440px;align-content:start}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.7;white-space:pre-line}.in{background:light-dark(#eef0f3,#232a35);border-bottom-left-radius:6px}.out{background:var(--blue);color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.time{justify-self:center;font-size:12px;color:var(--sub)}
+.car{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.ph{width:110px;height:76px;border-radius:8px;background:light-dark(#e6eaee,#232a35);display:grid;place-items:center;color:var(--sub);font-size:12px;flex:none}
+.sel{outline:3px solid var(--blue);outline-offset:-3px}
+.scroll{overflow-x:auto}footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 32px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sub);font-size:13px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17M7 17v2M17 17v2M8 9l1-3h6l1 3"/></svg></div>
+    <div><b>サンプル自動車 お客さん管理</b><small>今日：2026年12月8日（火）</small></div>
+  </div>
+  <span class="pill b-green">自動お知らせ：オン</span>
+</header>
+<div class="demo">これはデモです。お客さんの名前・車・数字はすべて作り物です。メッセージの送信やホームページの書きかえは実際には行いません。ページを開き直すと最初の状態に戻ります。</div>
+<nav class="tabs" aria-label="画面の切りかえ" id="tabs"></nav>
+<main id="app"></main>
+<footer>お客さん管理システム デモ版</footer>
+
+<script>
+{
+const TODAY = new Date(2026, 11, 8);
+const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addM = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const f = d => d.getFullYear() === 2026 ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+const days = (a, b) => Math.round((b - a) / 86400000);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const S = {
+  view: 'list', filter: 'all', cust: 0, workCust: 0, picked: { oil: true }, memo: '', saved: '', stockSel: 0, stockToast: '', sent: false,
+  rules: { kei: 4, futsu: 6, before: 14, coat: 6, tire: 4, battery: 3 },
+  customers: [
+    { name: '佐藤 一郎', tel: '090-0000-1234', car: 'トヨタ プリウス', kind: '普通車', year: 2019, oil: '2026-06-20', shaken: '2027-09-18', log: [['12/6', 'オイル交換のお知らせを自動で送信'], ['12/6', '返信「18日の午前でお願いします」→ 12/18 10時に予約']], booked: '12/18 10:00' },
+    { name: '渡辺 洋子', tel: '080-0000-5678', car: 'ダイハツ タント', kind: '軽自動車', year: 2020, oil: '2026-08-28', shaken: '2028-04-05', log: [] },
+    { name: '鈴木 花子', tel: '090-0000-2468', car: 'ホンダ N-BOX', kind: '軽自動車', year: 2016, oil: '2026-10-01', shaken: '2027-01-15', log: [['10/15', '車検のお知らせ（1回目）を自動で送信']] },
+    { name: '高橋 健', tel: '070-0000-1357', car: '日産 セレナ', kind: '普通車', year: 2013, oil: '2026-09-05', shaken: '2027-02-20', kaikae: true, log: [['11/20', '車検のお知らせ（1回目）を自動で送信']] },
+    { name: '田中 美咲', tel: '090-0000-9753', car: 'スズキ ハスラー', kind: '軽自動車', year: 2021, oil: '2026-07-15', shaken: '2027-11-02', noReply: true, log: [['11/1', 'オイル交換のお知らせを自動で送信'], ['11/15', '2週間たっても返事・来店なし →「電話が必要」に']] },
+    { name: '小松 恵', tel: '080-0000-4321', car: 'レクサス NX', kind: '普通車', year: 2022, oil: '2026-10-20', shaken: '2028-03-10', coat: '2026-06-10', log: [['11/26', 'コーティングのメンテナンスのお知らせを自動で送信']] },
+    { name: '伊藤 誠', tel: '080-0000-8642', car: 'マツダ CX-5', kind: '普通車', year: 2017, oil: '2026-11-01', shaken: '2027-06-30', log: [] }
+  ],
+  stock: [
+    { name: 'トヨタ アクア', spec: '2018年式・4.2万km・シルバー', price: '89.8万円', st: 'sale', inq: [['山本 様', '12/7 21:10', 'ホームページ', '週末に見に行けますか？土曜の午前を希望します。'], ['森 様', '12/6 18:45', 'カーセンサー', 'ローンは使えますか？月々の支払いを知りたいです。']] },
+    { name: 'ホンダ フィット', spec: '2017年式・5.6万km・ホワイト', price: '69.8万円', st: 'nego', inq: [['中村 様', '12/5 12:30', 'グーネット', '12/10に来店予定。試乗したいです。']] },
+    { name: 'スズキ ワゴンR', spec: '2019年式・3.1万km・ブルー', price: '79.8万円', st: 'sale', inq: [] },
+    { name: '日産 ノート', spec: '2016年式・7.8万km・レッド', price: '49.8万円', st: 'sale', inq: [['小林 様', '12/8 09:05', 'ホームページ', 'まだ在庫ありますか？']] },
+    { name: 'ダイハツ ムーヴ', spec: '2015年式・8.9万km・ブラック', price: '39.8万円', st: 'sold', inq: [] }
+  ]
+};
+
+const WORKS = [
+  { id: 'oil', label: 'オイル交換' }, { id: 'element', label: 'オイルエレメント' }, { id: 'coat', label: 'コーティング' },
+  { id: 'tire', label: 'タイヤ交換' }, { id: 'battery', label: 'バッテリー交換' }, { id: 'tenken', label: '12か月点検' },
+  { id: 'wiper', label: 'ワイパー' }, { id: 'brake', label: 'ブレーキ点検' }, { id: 'other', label: 'その他' }
+];
+const VIEWS = [['list', '① お客さん一覧'], ['customer', '② お客さんの詳しい画面'], ['work', '③ 作業の記録'], ['phone', '④ お客さんのスマホ'], ['rules', '⑤ お知らせのきまり'], ['stock', '⑥ 中古車の在庫']];
+
+function info(c) {
+  const iv = c.kind === '軽自動車' ? S.rules.kei : S.rules.futsu;
+  const next = addM(D(c.oil), iv), notice = addD(next, -S.rules.before);
+  const sk = D(c.shaken), sk1 = addM(sk, -3), sk2 = addM(sk, -1);
+  const coatNext = c.coat ? addM(D(c.coat), S.rules.coat) : null;
+  let badge, cls, note, tags = [];
+  if (c.noReply && next < TODAY) { badge = '電話が必要'; cls = 'b-blue'; note = `${f(notice)} 送信、返事なし`; tags.push('tel', 'oil'); }
+  else if (c.kaikae) { badge = '乗り換え案内'; cls = 'b-purple'; note = `車検 ${f(sk1)} 送信済み`; tags.push('kaikae', 'shaken'); }
+  else if (days(TODAY, sk) <= 92) { const s2 = sk2 > TODAY; badge = s2 ? '送る予定' : '送信済み'; cls = s2 ? 'b-amber' : 'b-green'; note = s2 ? `${f(sk2)} 車検（2回目）` : `${f(sk2)} 車検（2回目）`; tags.push('shaken'); }
+  else if (coatNext && days(TODAY, coatNext) <= 45) { const sent = addD(coatNext, -S.rules.before) <= TODAY; badge = sent ? '送信済み' : '送る予定'; cls = sent ? 'b-green' : 'b-amber'; note = `${f(addD(coatNext, -S.rules.before))} コーティングのメンテ`; tags.push('coat'); }
+  else if (days(TODAY, next) <= 45) { const sent = notice <= TODAY; badge = sent ? '送信済み' : '送る予定'; cls = sent ? 'b-green' : 'b-amber'; note = `${f(notice)} オイル交換`; tags.push('oil'); }
+  else { badge = '今は問題なし'; cls = 'b-green'; note = `次は ${f(notice)}`; }
+  return { iv, next, notice, sk, sk1, sk2, coatNext, badge, cls, note, tags };
+}
+
+function tabs() {
+  document.getElementById('tabs').innerHTML = VIEWS.map(([id, l]) => `<a href="#${id}" ${S.view === id ? 'aria-current="page"' : ''}>${l}</a>`).join('');
+}
+
+function vList() {
+  const rows = S.customers.map((c, i) => ({ c, i, x: info(c) }));
+  const cnt = t => rows.filter(r => r.x.tags.includes(t)).length;
+  const cards = [['all', '今月のお知らせ', rows.filter(r => r.x.badge !== '今は問題なし').length, '--ink', 'お知らせを送る・送った人'], ['oil', 'オイル交換', cnt('oil'), '--amber', '軽4か月・普通車6か月'], ['shaken', '車検', cnt('shaken'), '--red', '3か月前と1か月前'], ['coat', 'コーティングのメンテ', cnt('coat'), '--green', '施工の6か月後'], ['kaikae', '乗り換えの案内どき', cnt('kaikae'), '--purple', '年数と車検の時期から'], ['tel', '電話が必要', cnt('tel'), '--blue', '返事も来店もない人']];
+  const shown = rows.filter(r => S.filter === 'all' || r.x.tags.includes(S.filter));
+  return `<div class="guide"><b>デモの試し方</b><ol>
+<li>下の四角を押すと、その種類のお客さんだけに絞りこめます</li>
+<li>名前を押すと、そのお客さんの予定とお知らせの記録が見られます</li>
+<li>「③ 作業の記録」で作業を押して保存すると、次のお知らせの日が自動で決まり、この一覧にも反映されます</li>
+<li>「⑥ 中古車の在庫」で「商談中」「売れました」を押すと、ホームページや中古車サイトへの反映の流れが見られます</li></ol></div>
+<h1>お知らせの予定と、声かけが必要なお客さん</h1><p class="lead">お知らせは決まった日に自動で送られます。お店がやるのは「電話が必要」の人への連絡だけです。（見本として7人を表示）</p>
+<div class="grid g5" style="margin-bottom:20px">${cards.map(([id, l, n, c, s]) => `<button class="stat" style="--c:var(${c})" data-filter="${id}" aria-pressed="${S.filter === id}"><span>${l}</span><b class="n num">${n}<small> 人</small></b><span>${s}</span></button>`).join('')}</div>
+<div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>お客さん</th><th>車</th><th>前回のオイル交換</th><th>次のオイル交換</th><th>車検の期限</th><th>お知らせ</th></tr></thead><tbody>
+${shown.map(({ c, i, x }) => `<tr><td><button class="link" data-cust="${i}">${esc(c.name)} 様</button><small class="num">${esc(c.tel)}</small></td><td>${esc(c.car)}<small>${c.kind}・${c.year}年式</small></td><td class="num">${f(D(c.oil))}</td><td class="num ${x.next < TODAY ? 't-red' : days(TODAY, x.next) <= 30 ? 't-amber' : ''}">${f(x.next)}${x.next < TODAY ? '（過ぎています）' : ''}</td><td class="num ${days(TODAY, x.sk) <= 92 ? 't-red' : ''}">${f(x.sk)}</td><td><span class="badge ${x.cls}">${x.badge}</span><small>${x.note}</small></td></tr>`).join('') || '<tr><td colspan="6">この種類のお客さんは、今はいません</td></tr>'}
+</tbody></table></div></div>`;
+}
+
+function msgFor(c, x) {
+  if (c.coat && x.tags.includes('coat')) return `${c.name}様\nサンプル自動車です。いつもありがとうございます。\n${c.car}のコーティングのメンテナンス時期が${f(x.coatNext)}ごろになります。\nご都合のよい日をこのメッセージに返信いただくか、お電話ください。`;
+  if (x.tags.includes('shaken')) return `${c.name}様\nサンプル自動車です。${c.car}の車検の期限は${f(x.sk)}です。\n早めのご予約で代車もご用意しやすくなります。返信かお電話でご予約ください。`;
+  return `${c.name}様\nサンプル自動車です。いつもありがとうございます。\n${c.car}のオイル交換の時期が${f(x.next)}ごろになります。\nご都合のよい日をこのメッセージに返信いただくか、お電話ください。`;
+}
+
+function vCustomer() {
+  const c = S.customers[S.cust], x = info(c);
+  const plans = [['オイル交換', `前回 ${f(D(c.oil))} → ${c.kind}なので${x.iv}か月後`, f(x.next) + (c.booked ? `（${c.booked} 予約済み）` : ''), x.next < TODAY]];
+  if (c.coat) plans.push(['コーティングのメンテナンス', `施工 ${f(D(c.coat))} → ${S.rules.coat}か月後`, f(x.coatNext), false]);
+  plans.push(['車検', `期限 ${f(x.sk)} → お知らせ ${f(x.sk1)} と ${f(x.sk2)}`, `あと${Math.max(0, Math.round(days(TODAY, x.sk) / 30))}か月`, days(TODAY, x.sk) <= 92]);
+  if (c.kaikae || c.year <= 2016) plans.push(['乗り換えの案内', `${2026 - c.year + 1}年目・次の車検の前に一度お話を`, '車検の前', false]);
+  return `<div class="wrap" style="margin-bottom:14px">${S.customers.map((k, i) => `<button class="chip" data-cust="${i}" aria-pressed="${i === S.cust}">${esc(k.name)} 様</button>`).join('')}</div>
+<h1>${esc(c.name)} 様</h1><p class="lead num">${esc(c.tel)}</p>
+<div class="cols"><div class="main grid">
+<div class="card"><h2>車</h2><div class="grid g3"><div><small style="color:var(--sub)">車種</small><div><b>${esc(c.car)}</b></div></div><div><small style="color:var(--sub)">年式</small><div><b>${c.year}年式</b></div></div><div><small style="color:var(--sub)">種類</small><div><b>${c.kind}</b></div></div><div><small style="color:var(--sub)">オイル交換の間隔</small><div><b>${x.iv}か月ごと</b></div></div></div></div>
+<div class="card"><h2>これからの予定（作業の日から自動で計算）</h2><div class="list">${plans.map(([t, d, w, hot]) => `<div class="row"><div><b>${t}</b><div style="font-size:14px;color:var(--sub)">${d}</div></div><b class="num ${hot ? 't-red' : ''}">${w}</b></div>`).join('')}</div></div>
+<div class="card"><h2>お知らせ・作業の記録</h2>${c.log.length ? `<div class="list">${c.log.slice().reverse().map(([d, t]) => `<div class="row"><span class="num" style="color:var(--sub)">${d}</span><span style="flex:1">${esc(t)}</span></div>`).join('')}</div>` : '<p class="lead" style="margin:0">まだ記録はありません</p>'}</div>
+</div><div class="side">
+<div class="card" style="border:2px solid var(--blue)"><h2>次に送る文</h2><p class="lead" style="margin-bottom:10px">「⑤ お知らせのきまり」のひな形から自動で作ります。このお客さんだけ直すこともできます。</p>
+<label class="sr" for="msg">送る文</label><textarea id="msg">${esc(msgFor(c, x))}</textarea>
+${S.sent ? '<div class="toast" style="margin-top:10px">送りました（デモなので実際には届きません）</div>' : ''}
+<div class="wrap" style="margin-top:10px"><button class="btn pri" data-act="send">この文で今すぐ送る</button><a class="btn" href="#phone" style="display:inline-flex;align-items:center;text-decoration:none">スマホでの見え方</a></div></div>
+<div class="card"><h2>作業を記録する</h2><p class="lead" style="margin-bottom:10px">作業が終わったら「③ 作業の記録」で押すだけです。</p><button class="btn" data-act="toWork">このお客さんの作業を記録する</button></div>
+</div></div>`;
+}
+
+function vWork() {
+  const c = S.customers[S.workCust];
+  const kei = c.kind === '軽自動車';
+  const rule = id => ({ oil: [`${c.kind}：${kei ? S.rules.kei : S.rules.futsu}か月後`, addM(TODAY, kei ? S.rules.kei : S.rules.futsu)], element: ['オイル交換2回に1回', addM(TODAY, (kei ? S.rules.kei : S.rules.futsu) * 2)], coat: [`メンテナンス：${S.rules.coat}か月後`, addM(TODAY, S.rules.coat)], tire: [`${S.rules.tire}年後`, addM(TODAY, S.rules.tire * 12)], battery: [`${S.rules.battery}年後`, addM(TODAY, S.rules.battery * 12)], tenken: ['1年後', addM(TODAY, 12)], wiper: ['1年後', addM(TODAY, 12)], brake: ['次の点検のときに確認', null], other: ['日付を自分で決める', null] }[id]);
+  const nexts = WORKS.filter(w => S.picked[w.id]);
+  return `<h1>作業の記録</h1><p class="lead">作業が終わったら、上から順に押していくだけ。次のお知らせの日は自動で決まります。</p>
+<div class="cols"><div class="main grid">
+<div class="card"><h2>1. どの車の作業ですか？</h2><p class="lead" style="margin-bottom:10px">今日の予約や、名前で選べます（今使っている予約のソフトから取りこむ想定です）</p>
+<div class="wrap">${S.customers.map((k, i) => `<button class="chip" data-wc="${i}" aria-pressed="${i === S.workCust}">${esc(k.name)} 様・${esc(k.car)}</button>`).join('')}</div></div>
+<div class="card"><h2>2. やった作業を押す</h2><p class="lead" style="margin-bottom:10px">いくつでも押せます。もう一度押すと外れます</p>
+<div class="wrap">${WORKS.map(w => `<button class="chip" data-work="${w.id}" aria-pressed="${!!S.picked[w.id]}">${w.label}</button>`).join('')}</div></div>
+<div class="card"><h2>3. 気づいたこと・お客さんに伝えたこと（なくても大丈夫）</h2><p class="lead" style="margin-bottom:10px">本番では、マイクのボタンを押して話すと文字になります。デモでは押すと例が入ります</p>
+<div class="wrap" style="margin-bottom:10px"><button class="btn" data-act="speak" style="background:var(--red);border-color:var(--red);color:#fff;font-weight:700">話して入れる</button><button class="btn" data-act="noop">写真をつける</button></div>
+<label class="sr" for="memo">気づいたこと</label><textarea id="memo" placeholder="例：前のタイヤの溝が少なくなってきたので、春ごろの交換をおすすめした">${esc(S.memo)}</textarea></div>
+</div><div class="side"><div class="card" style="border:2px solid var(--blue)"><h2>次のお知らせ（自動で決まります）</h2><p class="lead" style="margin-bottom:10px">${esc(c.name)} 様・${esc(c.car)}（${c.kind}）</p>
+<div class="list">${nexts.length ? nexts.map(w => { const [r, d] = rule(w.id); return `<div class="row"><div><b>${w.label}</b><div style="font-size:14px;color:var(--sub)">${r}</div></div><b class="num">${d ? f(d) : '未定'}</b></div>`; }).join('') : '<div class="row">左で作業を押すと、ここに出ます</div>'}</div>
+<p style="font-size:14px;color:var(--sub);margin:10px 0">日付は1台ずつ変えたり、「お知らせしない」にしたりできます。</p>
+${S.saved ? `<div class="toast" style="margin-bottom:10px">${S.saved}</div>` : ''}
+<button class="btn pri" data-act="save" style="width:100%;min-height:56px;font-size:18px">保存する</button></div></div></div>`;
+}
+
+function vPhone() {
+  const c = S.customers[S.cust], x = info(c);
+  const reply = c.booked ? `<div class="time">12月6日 12:15</div><div class="bub out">18日の午前でお願いします</div><div class="bub in">ありがとうございます。12月18日（金）午前10時でご予約をお取りしました。お待ちしております。</div>` : '';
+  return `<h1>お客さんのスマホに届くお知らせ</h1><p class="lead">ショートメッセージ（電話番号あてに届く短い文字のメッセージ）なので、アプリや登録はいりません。お客さんは返信するか、電話するだけです。</p>
+<div class="wrap" style="margin-bottom:16px">${S.customers.map((k, i) => `<button class="chip" data-cust="${i}" aria-pressed="${i === S.cust}">${esc(k.name)} 様</button>`).join('')}</div>
+<div class="phone"><div class="top"><b>サンプル自動車</b><div style="font-size:12px;color:var(--sub)">ショートメッセージ</div></div><div class="body"><div class="time">${f(x.tags.includes('shaken') ? x.sk1 : x.tags.includes('coat') ? addD(x.coatNext, -S.rules.before) : x.notice)} 10:00</div><div class="bub in">${esc(msgFor(c, x))}</div>${reply}</div></div>`;
+}
+
+function vRules() {
+  const r = S.rules;
+  const sel = (k, opts, unit) => `<select data-rule="${k}" id="r-${k}">${opts.map(o => `<option value="${o}" ${r[k] === o ? 'selected' : ''}>${o}${unit}</option>`).join('')}</select>`;
+  return `<h1>お知らせのきまり</h1><p class="lead">ここで決めたとおりに、お客さんへ自動でショートメッセージが送られます。変えると、一覧や作業の記録の日付もすぐ変わります。</p>
+<div class="cols"><div class="main grid">
+<div class="card"><h2>オイル交換</h2><div class="grid g3"><label class="f" for="r-kei">軽自動車の間隔${sel('kei', [3, 4, 5, 6], 'か月ごと')}</label><label class="f" for="r-futsu">普通車の間隔${sel('futsu', [3, 4, 5, 6, 12], 'か月ごと')}</label><label class="f" for="r-before">お知らせを送る日${sel('before', [7, 14, 30], '日前')}</label></div></div>
+<div class="card"><h2>作業ごとの「次の目安」</h2><p class="lead" style="margin-bottom:10px">作業の種類は自由に足せます。1台ずつ日付を変えることもできます</p><div class="grid g3"><label class="f" for="r-coat">コーティングのメンテナンス${sel('coat', [3, 6, 12], 'か月後')}</label><label class="f" for="r-tire">タイヤ交換${sel('tire', [3, 4, 5], '年後')}</label><label class="f" for="r-battery">バッテリー交換${sel('battery', [2, 3, 4], '年後')}</label></div></div>
+<div class="card"><h2>車検</h2><p style="margin:0">期限の<b>3か月前</b>と<b>1か月前</b>に送ります。2回目は、まだ予約がない人だけに送ります。</p></div>
+<div class="card"><h2>送り方</h2><ul style="margin:0;padding-left:20px"><li>送る時間：午前10時</li><li>お店の休みの日は、次の営業日に送る</li><li>お知らせのあと2週間、返事も来店もない人は「電話が必要」の一覧に出す</li><li>「連絡はいらない」と言われた人には送らない</li></ul></div>
+</div><div class="side"><div class="card"><h2>送る文のひな形</h2><p class="lead" style="margin-bottom:10px">名前・車種・日付は、お客さんごとに自動で入ります</p><div class="bub in" style="max-width:100%">〇〇様
+サンプル自動車です。いつもありがとうございます。
+〇〇（車種）のオイル交換の時期が〇月〇日ごろになります。
+ご都合のよい日をこのメッセージに返信いただくか、お電話ください。</div></div></div></div>`;
+}
+
+function vStock() {
+  const L = { sale: ['販売中', 'b-green', 'ホームページ・カーセンサー・グーネットに「販売中」で掲載中'], nego: ['商談中', 'b-amber', 'ホームページ・中古車サイトに「商談中」と表示中'], sold: ['売れました', 'b-purple', 'ホームページ・中古車サイトから消しました'] };
+  const n = k => S.stock.filter(s => s.st === k).length, sel = S.stock[S.stockSel];
+  return `<h1>中古車の在庫</h1><p class="lead">ボタンを1回押すと、ホームページと中古車サイトの表示も変わる想定です。問い合わせも車ごとにまとまります。</p>
+<div class="grid g3" style="margin-bottom:16px">${[['販売中', n('sale'), '--green'], ['商談中', n('nego'), '--amber'], ['今月売れた車', n('sold'), '--purple']].map(([l, v, c]) => `<div class="card"><span style="color:var(--sub);font-size:14px">${l}</span><div class="num" style="font-size:32px;font-weight:800;color:var(${c})">${v}<small style="font-size:15px;color:var(--sub);font-weight:500"> 台</small></div></div>`).join('')}</div>
+<div class="cols"><div class="main list">${S.stock.map((s, i) => `<div class="card car ${i === S.stockSel ? 'sel' : ''}"><div class="ph">車の写真</div><div style="flex:1 1 200px"><button class="link" data-car="${i}">${esc(s.name)}</button><div style="font-size:14px;color:var(--sub)">${esc(s.spec)}</div><b class="num">${esc(s.price)}（支払総額）</b>${s.inq.length && s.st !== 'sold' ? `<div class="t-amber" style="font-size:14px">この車に問い合わせ ${s.inq.length}件</div>` : ''}</div>
+<div style="display:grid;gap:6px"><div class="wrap" role="group" aria-label="${esc(s.name)}の状態">${['sale', 'nego', 'sold'].map(k => `<button class="chip" data-st="${i}:${k}" aria-pressed="${s.st === k}">${L[k][0]}</button>`).join('')}</div><small style="color:var(--sub)">${L[s.st][2]}</small></div></div>`).join('')}</div>
+<div class="side">${S.stockToast ? `<div class="toast" role="status">${S.stockToast}</div>` : ''}
+<div class="card" style="border:2px solid var(--blue)"><h2>${esc(sel.name)} の問い合わせ</h2><p class="lead" style="margin-bottom:10px">ホームページや中古車サイトから来た問い合わせが、ここにまとまります</p>
+<div class="list">${sel.inq.length ? sel.inq.map(([w, t, from, txt]) => `<div class="row" style="display:block"><b>${w}</b> <small style="color:var(--sub)">${t}・${from}</small><div>${esc(txt)}</div></div>`).join('') : '<div class="row">まだ問い合わせはありません</div>'}</div></div>
+<div class="card"><h2>つながる先（予定）</h2><p style="margin:0">お店のホームページ、カーセンサー、グーネットなど。つなげる方法は、各サイトの決まりを確認してから決めます。</p></div></div></div>`;
+}
+
+const RENDER = { list: vList, customer: vCustomer, work: vWork, phone: vPhone, rules: vRules, stock: vStock };
+function render() { tabs(); document.getElementById('app').innerHTML = RENDER[S.view](); }
+function route() { const h = location.hash.slice(1); S.view = RENDER[h] ? h : 'list'; render(); window.scrollTo(0, 0); }
+const go = v => { if (location.hash.slice(1) === v) render(); else location.hash = v; };
+
+document.getElementById('app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.filter) { S.filter = d.filter; render(); }
+  else if (d.cust !== undefined) { S.cust = +d.cust; S.sent = false; if (S.view === 'list') go('customer'); else render(); }
+  else if (d.wc !== undefined) { S.workCust = +d.wc; S.saved = ''; render(); }
+  else if (d.work) { S.picked[d.work] = !S.picked[d.work]; S.saved = ''; render(); }
+  else if (d.car !== undefined) { S.stockSel = +d.car; render(); }
+  else if (d.st) { const [i, k] = d.st.split(':'); const s = S.stock[+i]; s.st = k; S.stockSel = +i; S.stockToast = `${s.name}を「${{ sale: '販売中', nego: '商談中', sold: '売れました' }[k]}」にしました。${{ sale: 'ホームページと中古車サイトに掲載します', nego: 'ホームページと中古車サイトに「商談中」と出します', sold: 'ホームページと中古車サイトから消します' }[k]}（デモなので実際には変わりません）`; render(); }
+  else if (d.act === 'send') { S.sent = true; render(); }
+  else if (d.act === 'toWork') { S.workCust = S.cust; S.saved = ''; go('work'); }
+  else if (d.act === 'speak') { S.memo = '前のタイヤの溝が少なくなってきたので、春ごろの交換をおすすめした。お客さんは「3月に考える」とのこと。'; render(); }
+  else if (d.act === 'save') {
+    const c = S.customers[S.workCust]; const ws = WORKS.filter(w => S.picked[w.id]);
+    if (!ws.length) { S.saved = ''; render(); return; }
+    if (S.picked.oil) { c.oil = '2026-12-08'; c.noReply = false; delete c.booked; }
+    if (S.picked.coat) c.coat = '2026-12-08';
+    c.log.push(['12/8', '作業：' + ws.map(w => w.label).join('、') + (S.memo ? '　メモ：' + S.memo : '')]);
+    S.saved = `保存しました。${c.name}様の記録と、次のお知らせの予定に入りました。「① お客さん一覧」と「② お客さんの詳しい画面」に反映されています`;
+    render();
+  }
+});
+document.getElementById('app').addEventListener('change', e => {
+  const s = e.target.closest('select[data-rule]'); if (s) { S.rules[s.dataset.rule] = +s.value; render(); }
+});
+document.getElementById('app').addEventListener('input', e => { if (e.target.id === 'memo') S.memo = e.target.value; });
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
